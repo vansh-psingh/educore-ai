@@ -757,6 +757,25 @@ svg { flex-shrink: 0; }
 .vm-notes-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 
 /* classroom role badges */
+.help-step { font-size: 13.5px; color: var(--text); padding: 6px 0; border-bottom: 1px solid var(--border); }
+.help-step:last-child { border-bottom: none; }
+.help-kv {
+  display: flex; justify-content: space-between; gap: 14px;
+  font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border);
+}
+.help-kv:last-child { border-bottom: none; }
+.help-kv span:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.help-kv span:last-child { color: var(--text-2); text-align: right; }
+.help-faq { border-bottom: 1px solid var(--border); padding: 4px 0; }
+.help-faq:last-child { border-bottom: none; }
+.help-faq summary {
+  cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text);
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+.help-faq summary::before { content: "+"; color: var(--purple); font-weight: 700; width: 14px; }
+.help-faq[open] summary::before { content: "\2013"; }
+.help-faq summary::-webkit-details-marker { display: none; }
+.help-faq p { font-size: 13px; }
 .cr-role {
   display: inline-block; padding: 2px 9px; border-radius: 999px;
   font-size: 11px; font-weight: 600;

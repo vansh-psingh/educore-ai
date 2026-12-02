@@ -321,7 +321,11 @@ function vDocuments(root) {
     dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.toggle("drag", ev === "dragover"); }));
   dz.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) uploadDoc(f); });
 
-  document.getElementById("docSearch").addEventListener("input", loadDocs);
+  let docTimer = null;
+  document.getElementById("docSearch").addEventListener("input", () => {
+    clearTimeout(docTimer);
+    docTimer = setTimeout(loadDocs, 300);
+  });
   loadDocs();
 }
 

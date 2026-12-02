@@ -26,7 +26,7 @@ const TITLES = {
   notes: "Notes Generator", summarizer: "Summarizer", quiz: "Quiz Generator",
   exams: "Exams", documents: "Document Library", progress: "Learning Progress",
   insights: "Learning Insights", planner: "Study Planner", classrooms: "Classrooms",
-  notifications: "Notifications", settings: "Settings",
+  notifications: "Notifications", settings: "Settings", help: "Help & Support",
   login: "Sign in", register: "Create account",
   forgot: "Reset password", otp: "Verify code", reset: "Set new password",
 };
@@ -153,7 +153,7 @@ function bindChrome() {
   document.getElementById("helpBtn").innerHTML = icon("help");
   document.getElementById("themeBtn").innerHTML = icon("moon");
   document.getElementById("notifBtn").addEventListener("click", showNotifPanel);
-  document.getElementById("helpBtn").addEventListener("click", () => toast("Help center coming soon - for now, explore the AI Tutor."));
+  document.getElementById("helpBtn").addEventListener("click", () => { location.hash = "#/help"; });
   document.getElementById("themeBtn").addEventListener("click", toggleTheme);
   document.getElementById("logoutBtn").innerHTML = icon("logout");
   document.getElementById("logoutBtn").addEventListener("click", async () => {
@@ -364,6 +364,7 @@ const VIEWS = {
   classrooms: vComingSoon,
   notifications: vNotifications,
   settings: vSettings,
+  help: vHelp,
   login: vLogin,
   register: vRegister,
   forgot: vForgot,
@@ -1205,7 +1206,7 @@ function vWorkspace(root) {
         ["quiz", "Practice quiz", "Test yourself with generated questions", "quiz"],
         ["tutor", "Ask the tutor", "Get explanations at your level", "brain"],
         ["progress", "Learning report", "See revision topics & schedule", "progress"],
-        ["planner", "Study planner", "Organize your week (coming soon)", "planner"],
+        ["planner", "Study planner", "Organize your week and track tasks", "planner"],
       ].map(([v, t, d, ic]) => `
         <a class="card quick-card hoverable" href="${v === "planner" ? "#/planner" : "#/" + v}" style="text-decoration:none;color:inherit">
           <div class="icon-wrap" style="background:var(--grad-soft);color:var(--purple)">${icon(ic)}</div>
@@ -1559,7 +1560,12 @@ function renderNotesHistory(pane) {
   <div id="nhDetail"></div>`;
 
   const reload = () => loadNotesList();
-  document.getElementById("nhSearch").addEventListener("input", reload);
+  // debounced: one API call after typing pauses, not per keystroke
+  let nhTimer = null;
+  document.getElementById("nhSearch").addEventListener("input", () => {
+    clearTimeout(nhTimer);
+    nhTimer = setTimeout(reload, 300);
+  });
   document.getElementById("nhSort").addEventListener("change", reload);
   document.getElementById("nhRefresh").addEventListener("click", reload);
   if (state.pendingNoteQuery) {
@@ -1897,6 +1903,55 @@ function renderQuizResult(sv, keyMap, got, total) {
     <span class="muted">${pct >= 70 ? "Great work!" : pct >= 40 ? "Good effort - review the explanations." : "Keep practicing - review the material and try again."}</span></div>`;
   area.querySelector(".card").insertBefore(banner, document.getElementById("quizQuestions"));
   mathify(area);
+}
+
+/* ---------- Help & Support ---------- */
+
+function vHelp(root) {
+  const faqs = [
+    ["How do I get better AI answers?", "Set your subject, academic level and language in each tool (Notes, Quiz, Tutor). The AI tailors depth and examples to your profile - complete your student profile in Settings for the best results."],
+    ["Why are my quiz scores low?", "Check Learning Insights - mistake analysis shows which topics and error types cost you marks. The revision queue schedules those topics for review automatically."],
+    ["How do classrooms work?", "Create a classroom to get a 6-character join code, or enter a code to join. Owners can post announcements, share materials and manage members; students can leave anytime."],
+    ["Where are my notes saved?", "Every generated note auto-saves to Notes History. You can search, rename, edit and download them - they persist across logins."],
+    ["Lecture videos are not specific videos - why?", "Without a YouTube API key the finder embeds YouTube's own search player so you can watch and skip through top matches. Add YOUTUBE_API_KEY to the backend .env for direct video results with thumbnails and durations."],
+    ["I forgot my password. What now?", "Use 'Forgot password' on the sign-in page. If email OTP is configured you'll get a reset code; otherwise contact support."],
+    ["Is my data private?", "Yes - notes, documents, quiz history and profile are stored per account and never shared. Mobile numbers and OTPs are never exposed. See Settings > Privacy for details."],
+    ["The AI features say 'unavailable' - what's wrong?", "AI features need a Gemini/OpenAI key configured on the backend (.env). The rest of the app (notes library, planner, classrooms, documents) works without it."],
+  ];
+  root.innerHTML = `
+  <div class="view">
+    <div class="view-header"><h2>Help &amp; Support</h2><p>Guides, shortcuts and answers for EDUCORE AI.</p></div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">${icon("sparkles")} Quick start</div>
+        <div class="help-step"><strong>1.</strong> Complete your student profile (Settings) - the AI personalizes everything to it.</div>
+        <div class="help-step"><strong>2.</strong> Ask the AI Tutor anything, or generate Notes / a Quiz for a topic.</div>
+        <div class="help-step"><strong>3.</strong> Take quizzes and exams - every answer feeds your mistake analysis.</div>
+        <div class="help-step"><strong>4.</strong> Review Insights weekly: revision queue, readiness score, study streak.</div>
+        <div class="help-step"><strong>5.</strong> Use Lecture Video Finder in Study Workspace to watch topic lectures in-app.</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">${icon("help")} Keyboard &amp; shortcuts</div>
+        <div class="help-kv"><span>Topbar search</span><span>Pages + your notes - Enter opens first result</span></div>
+        <div class="help-kv"><span>Ask box (Overview)</span><span>Enter sends to AI Tutor</span></div>
+        <div class="help-kv"><span>Esc</span><span>Closes video player / search dropdown</span></div>
+        <div class="help-kv"><span>Theme toggle</span><span>Sun/moon icon in topbar - saved to your profile</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="section-title" style="margin-top:0">${icon("book")} Frequently asked questions</div>
+      ${faqs.map(([q, a]) => `
+        <details class="help-faq">
+          <summary>${esc(q)}</summary>
+          <p class="muted" style="margin:8px 0 4px">${esc(a)}</p>
+        </details>`).join("")}
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="section-title" style="margin-top:0">${icon("users")} Still need help?</div>
+      <p class="muted">Report bugs or request features via the repository issue tracker, or reach the maintainer through the project repository. Include your account email (never your password) and a description of what you were doing.</p>
+      <a class="btn btn-ghost" href="https://github.com/vansh-psingh/educore-ai" target="_blank" rel="noopener">${icon("external")} Open repository</a>
+    </div>
+  </div>`;
 }
 
 /* ---------- Coming soon pages ---------- */
