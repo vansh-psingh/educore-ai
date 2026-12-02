@@ -2138,6 +2138,32 @@ function vSettings(root) {
 
 /* ---------- Settings: notification preferences ---------- */
 
+/* Daily study reminder scheduler - fires a browser Notification at the
+   user-chosen time while the app is open (client-side, no backend needed). */
+function scheduleReminders(p) {
+  if (scheduleReminders._t) { clearTimeout(scheduleReminders._t); scheduleReminders._t = null; }
+  if (!p || !p.reminders) return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const [h, m] = String(p.reminders_time || "19:00").split(":").map(Number);
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(isNaN(h) ? 19 : h, isNaN(m) ? 0 : m, 0, 0);
+  if (next <= now) next.setDate(next.getDate() + 1);
+  scheduleReminders._t = setTimeout(() => {
+    const today = new Date().toDateString();
+    if (scheduleReminders._lastFired !== today) {
+      scheduleReminders._lastFired = today;
+      try {
+        new Notification("Time to study - EDUCORE AI", {
+          body: "Your daily study reminder is here. Open the app, review your revision queue and keep your streak going.",
+          icon: "/static/brand/educore-symbol.svg"
+        });
+      } catch {}
+    }
+    scheduleReminders(p); // reschedule for tomorrow
+  }, next - now);
+}
+
 function initNotifPrefs() {
   const LS_KEY = "educore_notif_prefs";
   const TOGGLES = { reminders: "npReminders", progress: "npProgress", quiz: "npQuiz" };
@@ -2164,6 +2190,7 @@ function initNotifPrefs() {
   const persist = (p) => {
     try { localStorage.setItem(LS_KEY, JSON.stringify(p)); } catch {}
     API.profileUpdate({ notification_prefs: p }).catch(() => {});
+    scheduleReminders(p);
     flashSaved();
   };
 
@@ -2180,11 +2207,13 @@ function initNotifPrefs() {
   let prefs = defaults;
   try { prefs = { ...defaults, ...JSON.parse(localStorage.getItem(LS_KEY) || "{}") }; } catch {}
   apply(prefs);
+  scheduleReminders(prefs);
   getProfile().then(r => {
     const sp = r && r.notification_prefs;
     if (sp && typeof sp === "object") {
       prefs = apply(sp);
       try { localStorage.setItem(LS_KEY, JSON.stringify(prefs)); } catch {}
+      scheduleReminders(prefs);
     }
   }).catch(() => {});
 
