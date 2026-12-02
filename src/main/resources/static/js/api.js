@@ -10,7 +10,7 @@ const API_BASE = (() => {
     if (saved !== null) return saved;
   } catch (e) { /* ignore */ }
   return /(^|\.)(web\.app|firebaseapp\.com)$/.test(location.hostname)
-    ? "https://blond-formation-myself-jurisdiction.trycloudflare.com"   // Cloudflare quick tunnel -> local backend
+    ? "https://therapist-mysimon-purse-hormone.trycloudflare.com"   // Cloudflare quick tunnel -> local backend
     : "";
 })();
 
