@@ -19,6 +19,7 @@ const NAV = [
   { view: "_sep" },
   { view: "notifications",icon: "bell",       label: "Notifications" },
   { view: "settings",     icon: "settings",   label: "Settings" },
+  { view: "help",         icon: "help",       label: "Help & Support" },
 ];
 
 const TITLES = {
